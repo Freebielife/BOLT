@@ -21,7 +21,7 @@ test('no recent trades carries last observed value and reports zero new trades',
 });
 test('incomplete history is marked partial and invalid/future rows are excluded',()=>{
  const d=marketCapSeries(snapshot([row(120,100),row(190,50),row(195,0),row(210,1)]),100);
- assert.equal(d.partial,true);assert.equal(d.tradeCount,2);assert.equal(d.latest.time,190);assert.equal(d.change,100);
+ assert.equal(d.partial,true);assert.equal(d.tradeCount,2);assert.equal(d.latest.time,190);assert.equal(d.change,null);
 });
 test('historical estimate deliberately uses the supplied current total supply',()=>{
  const s=snapshot([row(90,100),row(190,50)]);const a=marketCapSeries(s,100);s.holders.totalSupply='500000';const b=marketCapSeries(s,100);
@@ -43,4 +43,9 @@ test('USD stays empty without rates and TON remains available',()=>{
  const s=snapshot([row(190,100)]);
  assert.equal(marketCapSeries(s,100,60,'USD').latestCap,null);
  assert.equal(marketCapSeries(s,100).latestCap,10000);
+});
+
+test('BOLT ignores unverified DeDust quote and computes only verified price change',()=>{
+ const s=snapshot([{...row(90,2,0.031173768),priceSource:'dedust_pool_event'},{...row(190,6.408471261,0.099346885),priceSource:'dedust_pool_event'},{...row(195,6.408471261,0.372652199)}]);
+ s.methodology={require_dedust_pool_proof:true}; const d=marketCapSeries(s,100);assert.equal(d.latest.time,190);assert.ok(d.change<0&&d.change>-1);
 });

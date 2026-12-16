@@ -2,6 +2,7 @@
 (function(root){
   function validSnapshot(s, current){
     if(s?.token!==current.token) return false;
+    if(current.methodology?.require_dedust_pool_proof && (!s.methodology?.require_dedust_pool_proof || (s.trades?.rows||[]).some(r=>r.dex==="DeDust"&&(r.quote||"TON")==="TON"&&(r.priceSource!=="dedust_pool_event"||!/^\w{64}$/.test(r.priceProof||"")||r.ton!==r.quoteAmount)))) return false;
     if(!s || s.schema!==1 || !Number.isFinite(s.updated) || s.updated<=0 || s.updated>Date.now()/1000+300 || s.updated<(current.updated||0)) return false;
     for(const key of ['trades','burns','holders','domains','rates']){
       const part=s[key];

@@ -32,7 +32,7 @@
     "UQD4uGNdB4a3f52mYOZf0x1nCmdd1DAvrLppL0a1cetTYCQx": "Binance",
     "EQDPfqI17W9lF-3OmAJu92GOn22BoTMdTmW6cY4s0V-ArRRY": "Bybit"
   },
-  "engine_version": "1.3.0",
+  "engine_version": "2.0.0",
   "discovery": {
     "checkedAt": 1795546658,
     "sources": [
@@ -53,21 +53,11 @@
     ],
     "checked_at": "2026-11-24"
   },
-  "flag_file": "web/project-flag.webp",
   "logo_file": "web/project-logo.webp",
   "logo_origin": "project_website",
   "logo_source": "https://huebel.art/images/fav-icon.png",
-  "service_provenance": {
-    "0:f8b8635d0786b77f9da660e65fd31d670a675dd4302facba692f46b571eb5360": {
-      "category": "custody",
-      "source": "User-provided attribution, 2026-11-22; ownership not independently verified"
-    },
-    "0:cf7ea235ed6f6517edce98026ef7618e9f6d81a1331d4e65ba718e2cd15f80ad": {
-      "category": "custody",
-      "source": "User-provided attribution, 2026-11-22; ownership not independently verified"
-    }
-  },
-  "flag_source": "TONecoFlags #165; explicitly selected by owner; TONecoFlags-audit/mapping.csv",
+  "service_provenance": {},
+  "flag_source": "TONecoFlags #165 (original WebM, alpha-preserving animated WebP)",
   "template_repository": "Freebielife/TON-Observatory-Template",
   "max_html_bytes": 2500000,
   "ui": {
@@ -75,14 +65,18 @@
     "holders_expanded": 20
   },
   "methodology": {
-    "valuation": "last observed swap in primary_pool times CURRENT total supply; not circulating market cap",
+    "valuation": "Last on-chain DeDust pool swap × total supply (FDV); no unverified gas-inclusive native amount; history rebuilt progressively",
     "primary_pool": "EQABHkxndSnqrBgMIDR73LB0FBDDM0C_Up39EL1Rn3ao_54-",
-    "sellers": "sum of successful supported native TON swap sales; service roles excluded",
+    "sellers": "verified TON and USDT swaps",
     "holders": "balances excluding known services and identified contracts; unclassified accounts may remain until verified",
     "burns": "accepted burn notifications and zero-address transfers shown as distinct evidence",
-    "usd": "historical TON/USD rate from CoinGecko",
-    "history": "incremental confirmed swaps; missing intervals remain partial"
+    "usd": "USDT approximates USD; TON/USD historical rates",
+    "history": "DeDust history before migration retained in Git commit f422d1d; re-collected only from pool events. STON.fi summary data is not used for FDV.",
+    "primary_quote": "TON",
+    "circulating_supply_status": "unverified",
+    "require_dedust_pool_proof": true
   },
+  "flag_catalog_key": "165",
   "branding": {
     "hero": {
       "origin": "project_website",
@@ -90,8 +84,8 @@
       "file": "web/project-logo.webp"
     },
     "sectionFlag": {
-      "source": "TONecoFlags #165; explicitly selected by owner; TONecoFlags-audit/mapping.csv",
-      "catalogueKey": null,
+      "source": "TONecoFlags #165 (original WebM, alpha-preserving animated WebP)",
+      "catalogueKey": "165",
       "emoji": null,
       "file": "web/project-flag.webp"
     },
