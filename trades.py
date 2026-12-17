@@ -13,8 +13,8 @@ POOLS = {'EQABHkxndSnqrBgMIDR73LB0FBDDM0C_Up39EL1Rn3ao_54-': ('dedust', 'DeDust'
 QUOTES = {'EQABHkxndSnqrBgMIDR73LB0FBDDM0C_Up39EL1Rn3ao_54-': 'TON', 'EQAa4jR_TLCE0X3OQZJknsU3dFBccDVclCzmSjpR6aRNAIuy': 'TON'}
 TX_HASH = re.compile(r"[a-f0-9]{64}")
 
-def dedust_ton_swap(tx, pool, kind, jetton, wallet):
-    """Return the native amount recorded by the DeDust pool itself."""
+def dedust_ton_swap(tx, pool, kind, wallet, base_transactions):
+    """Return both pool amounts from the unique swap belonging to this action."""
     trace = fetch(f"/traces/{tx}", attempts=2)
     pool_raw = canonical_address(pool)
     stack = [trace]
@@ -24,7 +24,8 @@ def dedust_ton_swap(tx, pool, kind, jetton, wallet):
         stack.extend(node.get("children", []))
         transaction = node["transaction"]
         if (transaction["account"]["address"] != pool_raw or not transaction["success"]
-                or not TX_HASH.fullmatch(transaction["hash"])):
+                or not TX_HASH.fullmatch(transaction["hash"])
+                or transaction["hash"] not in base_transactions):
             continue
         for message in transaction.get("out_msgs", []):
             if message.get("decoded_op_name") != "dedust_swap" or message.get("op_code") != "0x9c610de3":
@@ -38,8 +39,8 @@ def dedust_ton_swap(tx, pool, kind, jetton, wallet):
             token_master = f'{address["workchain_id"]}:{address["address"]}'.lower()
             token_key, ton_key = ("amount_in", "amount_out") if kind == "sell" else ("amount_out", "amount_in")
             if (token_master == MASTER_RAW and body["field4"]["sender_addr"] == wallet
-                    and int(body[token_key]) == int(jetton) and int(body[ton_key]) > 0):
-                matches.append((body[ton_key], transaction["hash"]))
+                    and int(body[token_key]) > 0 and int(body[ton_key]) > 0):
+                matches.append((body[token_key], body[ton_key], transaction["hash"]))
     if len(matches) != 1:
         raise ValueError(f"Expected one matching on-chain DeDust swap for {tx}")
     return matches[0]
@@ -80,11 +81,12 @@ def swap_rows(event, pool, verified=None):
             prior = (verified or {}).get(tx)
             if (prior and prior.get("priceSource") == "dedust_pool_event"
                     and prior["pool"] == pool and prior["kind"] == kind
-                    and prior["tokenAmount"] == token_amount(jetton) and prior["wallet"] == wallet
+                    and prior.get("summaryTokenAmount", prior["tokenAmount"]) == token_amount(jetton) and prior["wallet"] == wallet
                     and prior["time"] == int(event["timestamp"])):
                 yield prior
                 continue
-            gram, pool_tx = dedust_ton_swap(tx, pool, kind, jetton, wallet)
+            summary_jetton = token_amount(jetton)
+            jetton, gram, pool_tx = dedust_ton_swap(tx, pool, kind, wallet, set(action["base_transactions"]))
         jetton = token_amount(jetton)
         quote_amount = native_amount(gram) if gram is not None else format(Decimal(int(quote)) / 1000000, '.6f')
         if jetton != "0" and float(quote_amount) > 0:
@@ -96,6 +98,8 @@ def swap_rows(event, pool, verified=None):
                 row['ton'] = quote_amount
             if dex == "dedust" and QUOTES.get(pool, "TON") == "TON":
                 row.update(priceSource="dedust_pool_event", priceProof=pool_tx)
+                if summary_jetton != jetton:
+                    row["summaryTokenAmount"] = summary_jetton
             yield row
 
 
